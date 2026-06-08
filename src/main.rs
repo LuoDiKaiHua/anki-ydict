@@ -11,7 +11,7 @@ mod youdao;
 use anki::AnkiClient;
 use anki_card::ConflictPolicy as AnkiConflictPolicy;
 use http::HttpClientOptions;
-use print::{print_query_result, print_separator};
+use print::{print_not_found, print_query_result, print_separator};
 use youdao::WordQueryTask;
 
 #[tokio::main]
@@ -104,6 +104,11 @@ impl Cli {
             }
 
             let query_result = WordQueryTask::new(word, &http)?.query_record().await?;
+
+            if !query_result.is_found() {
+                print_not_found(query_result.word());
+                continue;
+            }
 
             if anki.is_some() && !self.preview {
                 print_query_result(&query_result);

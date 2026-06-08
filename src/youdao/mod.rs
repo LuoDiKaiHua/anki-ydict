@@ -108,6 +108,11 @@ impl WordQueryResult {
             .find(|item| item.kind().starts_with(kind_prefix))
             .map(Pronounce::value)
     }
+
+    /// 发音、释义、例句均为空时，视为未找到该单词，不应写入 Anki。
+    pub fn is_found(&self) -> bool {
+        !self.pronounces.is_empty() || !self.definitions.is_empty() || !self.examples.is_empty()
+    }
 }
 
 #[derive(Debug, Clone)]

@@ -71,6 +71,16 @@ pub fn print_separator() {
     println!("{}", separator_line());
 }
 
+pub fn print_not_found(word: &str) {
+    let word = if color_enabled() {
+        word.bold().bright_white().to_string()
+    } else {
+        word.to_owned()
+    };
+    println!("{word}");
+    println!("  {}", label("未找到该单词"));
+}
+
 pub fn print_query_result(result: &WordQueryResult) {
     let word = if color_enabled() {
         result.word().bold().bright_white().to_string()
