@@ -1,5 +1,8 @@
 use anyhow::{Context, Result};
-use reqwest::{Client, Proxy};
+use reqwest::{
+    Client, Proxy,
+    header::{CONNECTION, HeaderMap, HeaderValue},
+};
 
 #[derive(Debug, Clone, Default)]
 pub struct HttpClientOptions {
@@ -31,6 +34,14 @@ impl HttpClientOptions {
 
     /// 本地服务直连，忽略系统代理（用于 AnkiConnect）。
     pub fn build_direct(&self) -> Result<Client> {
-        Client::builder().no_proxy().build().map_err(Into::into)
+        let mut headers = HeaderMap::new();
+        headers.insert(CONNECTION, HeaderValue::from_static("close"));
+
+        Client::builder()
+            .no_proxy()
+            .pool_max_idle_per_host(0)
+            .default_headers(headers)
+            .build()
+            .map_err(Into::into)
     }
 }
