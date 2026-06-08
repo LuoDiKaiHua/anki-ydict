@@ -96,6 +96,7 @@ impl Cli {
             None
         };
 
+        let mut query_results = Vec::new();
         for (i, word) in self.words.into_iter().enumerate() {
             if i > 0 {
                 print_separator();
@@ -104,15 +105,20 @@ impl Cli {
 
             let query_result = WordQueryTask::new(word, &http)?.query_record().await?;
 
-            if let Some((deck, client, conflict)) = &anki {
-                if !self.preview {
-                    print_query_result(&query_result);
-                    println!();
-                }
-                anki_card::write_card(client, &query_result, deck, self.preview, *conflict).await?;
-            } else {
+            if anki.is_some() && !self.preview {
+                print_query_result(&query_result);
+            } else if anki.is_none() {
                 print_query_result(&query_result);
             }
+
+            query_results.push(query_result);
+        }
+
+        if let Some((deck, client, conflict)) = anki {
+            if !self.preview && !query_results.is_empty() {
+                println!();
+            }
+            anki_card::write_cards(&client, &query_results, &deck, self.preview, conflict).await?;
         }
 
         Ok(())
