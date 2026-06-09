@@ -2,7 +2,6 @@ mod css;
 
 use std::io::{self, Write};
 use std::path::PathBuf;
-use std::process::Command;
 
 use anyhow::{Context, Result};
 use minijinja::{AutoEscape, Environment, Value};
@@ -251,9 +250,6 @@ fn write_preview_file(page: &str) -> Result<PathBuf> {
 }
 
 fn open_preview_file(path: &PathBuf) -> Result<()> {
-    Command::new("open")
-        .arg(path)
-        .spawn()
-        .context("failed to open preview in browser")?;
+    open::that(path).context("failed to open preview in browser")?;
     Ok(())
 }
